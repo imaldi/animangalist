@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "animangalist"
 include(":app")
+include(":core")
