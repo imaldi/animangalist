@@ -1,3 +1,22 @@
 <resources>
-    <string name="app_name">animangalist</string>
+    <string name="app_name">AniMangaList</string>
+    <string name="tab_anime">Anime</string>
+    <string name="tab_manga">Manga</string>
+    <string name="search_hint">Search anime or manga…</string>
+    <string name="filter_popular">Popular</string>
+    <string name="filter_airing">Airing / Publishing</string>
+    <string name="filter_upcoming">Upcoming</string>
+    <string name="filter_top_rated">Top Rated</string>
+    <string name="menu_favorite">Favorites</string>
+    <string name="retry">Retry</string>
+    <string name="empty_result">No results found.</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="favorite_module_unavailable">Favorite feature is not available.</string>
+    <string name="detail_title">Detail</string>
+    <string name="synopsis_label">Synopsis</string>
+    <string name="genres_label">Genres</string>
+    <string name="creators_anime_label">Studios</string>
+    <string name="creators_manga_label">Authors</string>
+    <string name="added_to_favorite">Added to favorites</string>
+    <string name="removed_from_favorite">Removed from favorites</string>
 </resources>
