@@ -1,5 +1,6 @@
 package com.imaldi.animangalist.core.utils
 
+import androidx.core.text.HtmlCompat
 import com.imaldi.animangalist.core.data.source.local.entity.CatalogEntity
 import com.imaldi.animangalist.core.data.source.remote.response.CatalogItemResponse
 import com.imaldi.animangalist.core.domain.model.CatalogItem
@@ -16,37 +17,32 @@ object DataMapper {
         mediaType: MediaType,
         filterTag: String
     ): List<CatalogEntity> = responses.mapNotNull { response ->
-        val malId = response.malId ?: return@mapNotNull null
-        val imageUrl = response.images?.jpg?.largeImageUrl
-            ?: response.images?.jpg?.imageUrl
-            ?: response.images?.webp?.largeImageUrl
-            ?: response.images?.webp?.imageUrl
+        val mediaId = response.id ?: return@mapNotNull null
+        val imageUrl = response.coverImage?.extraLarge
+            ?: response.coverImage?.large
             ?: ""
-        val creatorsList = when (mediaType) {
-            MediaType.ANIME -> response.studios?.mapNotNull { it.name }.orEmpty()
-            MediaType.MANGA -> response.authors?.mapNotNull { it.name }.orEmpty()
-        }
-        val genresList = response.genres?.mapNotNull { it.name }.orEmpty()
+        val creatorsList = extractCreators(response, mediaType)
+        val genresList = response.genres.orEmpty().filter { it.isNotBlank() }
         val count = when (mediaType) {
             MediaType.ANIME -> response.episodes ?: 0
             MediaType.MANGA -> response.chapters ?: 0
         }
 
         CatalogEntity(
-            id = buildId(mediaType, malId),
-            malId = malId,
+            id = buildId(mediaType, mediaId),
+            malId = mediaId,
             mediaType = mediaType.name,
             filterTag = filterTag,
-            title = response.title ?: "Unknown Title",
-            titleJapanese = response.titleJapanese.orEmpty(),
+            title = response.title?.english ?: response.title?.romaji ?: "Unknown Title",
+            titleJapanese = response.title?.native.orEmpty(),
             imageUrl = imageUrl,
-            type = response.type ?: mediaType.label,
-            score = response.score ?: 0.0,
-            rank = response.rank ?: 0,
-            status = response.status ?: "Unknown",
+            type = formatMediaFormat(response.format, mediaType),
+            score = (response.averageScore ?: 0) / 10.0,
+            rank = extractBestRank(response),
+            status = formatStatus(response.status),
             episodesOrChapters = count,
             volumes = response.volumes ?: 0,
-            synopsis = response.synopsis ?: "No synopsis available.",
+            synopsis = cleanDescription(response.description),
             genres = genresList.joinToString(LIST_SEPARATOR),
             creators = creatorsList.joinToString(LIST_SEPARATOR),
             isFavorite = false
@@ -82,36 +78,31 @@ object DataMapper {
         mediaType: MediaType,
         isFavorite: Boolean = false
     ): CatalogItem {
-        val malId = response.malId ?: 0
-        val imageUrl = response.images?.jpg?.largeImageUrl
-            ?: response.images?.jpg?.imageUrl
-            ?: response.images?.webp?.largeImageUrl
-            ?: response.images?.webp?.imageUrl
+        val mediaId = response.id ?: 0
+        val imageUrl = response.coverImage?.extraLarge
+            ?: response.coverImage?.large
             ?: ""
-        val creatorsList = when (mediaType) {
-            MediaType.ANIME -> response.studios?.mapNotNull { it.name }.orEmpty()
-            MediaType.MANGA -> response.authors?.mapNotNull { it.name }.orEmpty()
-        }
-        val genresList = response.genres?.mapNotNull { it.name }.orEmpty()
+        val creatorsList = extractCreators(response, mediaType)
+        val genresList = response.genres.orEmpty().filter { it.isNotBlank() }
         val count = when (mediaType) {
             MediaType.ANIME -> response.episodes ?: 0
             MediaType.MANGA -> response.chapters ?: 0
         }
 
         return CatalogItem(
-            id = buildId(mediaType, malId),
-            malId = malId,
+            id = buildId(mediaType, mediaId),
+            malId = mediaId,
             mediaType = mediaType,
-            title = response.title ?: "Unknown Title",
-            titleJapanese = response.titleJapanese.orEmpty(),
+            title = response.title?.english ?: response.title?.romaji ?: "Unknown Title",
+            titleJapanese = response.title?.native.orEmpty(),
             imageUrl = imageUrl,
-            type = response.type ?: mediaType.label,
-            score = response.score ?: 0.0,
-            rank = response.rank ?: 0,
-            status = response.status ?: "Unknown",
+            type = formatMediaFormat(response.format, mediaType),
+            score = (response.averageScore ?: 0) / 10.0,
+            rank = extractBestRank(response),
+            status = formatStatus(response.status),
             episodesOrChapters = count,
             volumes = response.volumes ?: 0,
-            synopsis = response.synopsis ?: "No synopsis available.",
+            synopsis = cleanDescription(response.description),
             genres = genresList,
             creators = creatorsList,
             isFavorite = isFavorite
@@ -138,4 +129,37 @@ object DataMapper {
             creators = domain.creators.joinToString(LIST_SEPARATOR),
             isFavorite = domain.isFavorite
         )
+
+    private fun extractCreators(response: CatalogItemResponse, mediaType: MediaType): List<String> =
+        when (mediaType) {
+            MediaType.ANIME -> response.studios?.nodes?.mapNotNull { it.name }.orEmpty()
+            MediaType.MANGA -> response.staff?.nodes?.mapNotNull { it.name?.full }.orEmpty()
+        }.distinct()
+
+    private fun extractBestRank(response: CatalogItemResponse): Int =
+        response.rankings
+            ?.firstOrNull { it.allTime == true && it.type == "RATED" }
+            ?.rank
+            ?: response.rankings?.firstOrNull { it.allTime == true }?.rank
+            ?: 0
+
+    private fun formatMediaFormat(format: String?, mediaType: MediaType): String =
+        format?.replace("_", " ") ?: mediaType.label
+
+    private fun formatStatus(status: String?): String = when (status) {
+        "FINISHED" -> "Finished"
+        "RELEASING" -> "Releasing"
+        "NOT_YET_RELEASED" -> "Upcoming"
+        "CANCELLED" -> "Cancelled"
+        "HIATUS" -> "Hiatus"
+        else -> status ?: "Unknown"
+    }
+
+    private fun cleanDescription(raw: String?): String {
+        if (raw.isNullOrBlank()) return "No synopsis available."
+        return HtmlCompat.fromHtml(raw, HtmlCompat.FROM_HTML_MODE_LEGACY)
+            .toString()
+            .trim()
+            .ifBlank { "No synopsis available." }
+    }
 }
