@@ -1,6 +1,7 @@
 package com.imaldi.animangalist.core.utils
 
 import androidx.core.text.HtmlCompat
+import com.imaldi.animangalist.core.data.source.local.entity.CatalogCategoryEntity
 import com.imaldi.animangalist.core.data.source.local.entity.CatalogEntity
 import com.imaldi.animangalist.core.data.source.remote.response.CatalogItemResponse
 import com.imaldi.animangalist.core.domain.model.CatalogItem
@@ -10,12 +11,9 @@ object DataMapper {
 
     private const val LIST_SEPARATOR = "||"
 
-    fun buildId(mediaType: MediaType, malId: Int): String = "${mediaType.name}_$malId"
-
     fun mapResponsesToEntities(
         responses: List<CatalogItemResponse>,
-        mediaType: MediaType,
-        filterTag: String
+        mediaType: MediaType
     ): List<CatalogEntity> = responses.mapNotNull { response ->
         val mediaId = response.id ?: return@mapNotNull null
         val imageUrl = response.coverImage?.extraLarge
@@ -29,10 +27,9 @@ object DataMapper {
         }
 
         CatalogEntity(
-            id = buildId(mediaType, mediaId),
+            id = CatalogItem.createId(mediaType, mediaId),
             malId = mediaId,
             mediaType = mediaType.name,
-            filterTag = filterTag,
             title = response.title?.english ?: response.title?.romaji ?: "Unknown Title",
             titleJapanese = response.title?.native.orEmpty(),
             imageUrl = imageUrl,
@@ -49,29 +46,45 @@ object DataMapper {
         )
     }
 
+    fun mapResponsesToCategoryMappings(
+        responses: List<CatalogItemResponse>,
+        mediaType: MediaType,
+        filterTag: String
+    ): List<CatalogCategoryEntity> = responses.mapIndexedNotNull { index, response ->
+        val mediaId = response.id ?: return@mapIndexedNotNull null
+        CatalogCategoryEntity(
+            catalogId = CatalogItem.createId(mediaType, mediaId),
+            mediaType = mediaType.name,
+            filterTag = filterTag,
+            position = index
+        )
+    }
+
     fun mapEntitiesToDomain(entities: List<CatalogEntity>): List<CatalogItem> =
-        entities.map { entity ->
-            val mediaType = runCatching { MediaType.valueOf(entity.mediaType) }
-                .getOrDefault(MediaType.ANIME)
-            CatalogItem(
-                id = entity.id,
-                malId = entity.malId,
-                mediaType = mediaType,
-                title = entity.title,
-                titleJapanese = entity.titleJapanese,
-                imageUrl = entity.imageUrl,
-                type = entity.type,
-                score = entity.score,
-                rank = entity.rank,
-                status = entity.status,
-                episodesOrChapters = entity.episodesOrChapters,
-                volumes = entity.volumes,
-                synopsis = entity.synopsis,
-                genres = entity.genres.split(LIST_SEPARATOR).filter { it.isNotBlank() },
-                creators = entity.creators.split(LIST_SEPARATOR).filter { it.isNotBlank() },
-                isFavorite = entity.isFavorite
-            )
-        }
+        entities.map(::mapEntityToDomain)
+
+    fun mapEntityToDomain(entity: CatalogEntity): CatalogItem {
+        val mediaType = runCatching { MediaType.valueOf(entity.mediaType) }
+            .getOrDefault(MediaType.ANIME)
+        return CatalogItem(
+            id = entity.id,
+            malId = entity.malId,
+            mediaType = mediaType,
+            title = entity.title,
+            titleJapanese = entity.titleJapanese,
+            imageUrl = entity.imageUrl,
+            type = entity.type,
+            score = entity.score,
+            rank = entity.rank,
+            status = entity.status,
+            episodesOrChapters = entity.episodesOrChapters,
+            volumes = entity.volumes,
+            synopsis = entity.synopsis,
+            genres = entity.genres.split(LIST_SEPARATOR).filter { it.isNotBlank() },
+            creators = entity.creators.split(LIST_SEPARATOR).filter { it.isNotBlank() },
+            isFavorite = entity.isFavorite
+        )
+    }
 
     fun mapResponseToDomain(
         response: CatalogItemResponse,
@@ -90,7 +103,7 @@ object DataMapper {
         }
 
         return CatalogItem(
-            id = buildId(mediaType, mediaId),
+            id = CatalogItem.createId(mediaType, mediaId),
             malId = mediaId,
             mediaType = mediaType,
             title = response.title?.english ?: response.title?.romaji ?: "Unknown Title",
@@ -109,12 +122,11 @@ object DataMapper {
         )
     }
 
-    fun mapDomainToEntity(domain: CatalogItem, filterTag: String = "favorite"): CatalogEntity =
+    fun mapDomainToEntity(domain: CatalogItem): CatalogEntity =
         CatalogEntity(
             id = domain.id,
             malId = domain.malId,
             mediaType = domain.mediaType.name,
-            filterTag = filterTag,
             title = domain.title,
             titleJapanese = domain.titleJapanese,
             imageUrl = domain.imageUrl,

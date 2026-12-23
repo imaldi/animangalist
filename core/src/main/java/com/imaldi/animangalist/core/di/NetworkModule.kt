@@ -1,5 +1,6 @@
 package com.imaldi.animangalist.core.di
 
+import com.imaldi.animangalist.core.BuildConfig
 import com.imaldi.animangalist.core.data.source.remote.network.AniListApiService
 import dagger.Module
 import dagger.Provides
@@ -29,9 +30,14 @@ object NetworkModule {
             override fun lookup(hostname: String): List<InetAddress> =
                 Dns.SYSTEM.lookup(hostname).sortedBy { it !is Inet4Address }
         }
+        val loggingLevel = if (BuildConfig.DEBUG) {
+            HttpLoggingInterceptor.Level.BODY
+        } else {
+            HttpLoggingInterceptor.Level.NONE
+        }
         return OkHttpClient.Builder()
             .dns(ipv4FirstDns)
-            .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
+            .addInterceptor(HttpLoggingInterceptor().setLevel(loggingLevel))
             .connectTimeout(20, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
             .build()

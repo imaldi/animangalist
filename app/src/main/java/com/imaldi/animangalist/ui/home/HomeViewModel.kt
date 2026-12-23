@@ -12,6 +12,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -26,7 +27,11 @@ class HomeViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _mediaType = MutableStateFlow(MediaType.ANIME)
+    val selectedMediaType: StateFlow<MediaType> = _mediaType.asStateFlow()
+
     private val _filter = MutableStateFlow(FILTER_POPULAR)
+    val selectedFilter: StateFlow<String> = _filter.asStateFlow()
+
     private val _searchQuery = MutableStateFlow("")
     private val _retryTrigger = MutableStateFlow(0)
 
@@ -55,11 +60,15 @@ class HomeViewModel @Inject constructor(
     )
 
     fun setMediaType(mediaType: MediaType) {
-        _mediaType.value = mediaType
+        if (_mediaType.value != mediaType) {
+            _mediaType.value = mediaType
+        }
     }
 
     fun setFilter(filter: String) {
-        _filter.value = filter
+        if (_filter.value != filter) {
+            _filter.value = filter
+        }
     }
 
     fun setSearchQuery(query: String) {

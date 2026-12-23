@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">AniMangaList</string>
+    <string name="title_favorite">Favorites</string>
     <string name="tab_anime">Anime</string>
     <string name="tab_manga">Manga</string>
     <string name="search_hint">Search anime or manga…</string>
@@ -19,4 +20,15 @@
     <string name="creators_manga_label">Authors</string>
     <string name="added_to_favorite">Added to favorites</string>
     <string name="removed_from_favorite">Removed from favorites</string>
+    <string name="score_format">★ %.2f</string>
+    <string name="score_na">★ N/A</string>
+    <string name="rank_format">Rank #%d</string>
+    <string name="rank_unranked">Unranked</string>
+    <string name="score_rank_format">%1$s  •  %2$s</string>
+    <string name="episodes_format">%d Episodes</string>
+    <string name="episodes_unknown">\? Episodes</string>
+    <string name="chapters_format">%d Chapters</string>
+    <string name="chapters_unknown">\? Chapters</string>
+    <string name="volumes_suffix">, %d Volumes</string>
+    <string name="detail_meta_format">%1$s • %2$s\n%3$s</string>
 </resources>

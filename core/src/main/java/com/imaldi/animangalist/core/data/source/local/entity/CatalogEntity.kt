@@ -16,9 +16,6 @@ data class CatalogEntity(
     @ColumnInfo(name = "media_type")
     val mediaType: String,
 
-    @ColumnInfo(name = "filter_tag")
-    val filterTag: String,
-
     @ColumnInfo(name = "title")
     val title: String,
 
@@ -56,5 +53,5 @@ data class CatalogEntity(
     val creators: String,
 
     @ColumnInfo(name = "is_favorite")
-    var isFavorite: Boolean = false
+    val isFavorite: Boolean = false
 )

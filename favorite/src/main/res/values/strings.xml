@@ -1,5 +1,4 @@
 <resources>
-    <string name="title_favorite">Favorites</string>
     <string name="filter_all">All</string>
     <string name="empty_favorite">No favorite anime or manga yet.\nTap the heart icon on any item to save it here.</string>
 </resources>

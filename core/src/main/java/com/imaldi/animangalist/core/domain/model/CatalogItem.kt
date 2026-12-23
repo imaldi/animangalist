@@ -21,4 +21,8 @@ data class CatalogItem(
     val genres: List<String>,
     val creators: List<String>,
     val isFavorite: Boolean = false
-)
+) {
+    companion object {
+        fun createId(mediaType: MediaType, malId: Int): String = "${mediaType.name}_$malId"
+    }
+}

@@ -90,6 +90,13 @@
                 app:layout_constraintTop_toBottomOf="@id/tv_score_rank"
                 tools:text="TV • 64 Episodes\nFinished Airing" />
 
+            <androidx.constraintlayout.widget.Barrier
+                android:id="@+id/barrier_header"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:barrierDirection="bottom"
+                app:constraint_referenced_ids="iv_poster,tv_meta" />
+
             <TextView
                 android:id="@+id/tv_genres_label"
                 android:layout_width="wrap_content"
@@ -99,7 +106,7 @@
                 android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textStyle="bold"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/iv_poster" />
+                app:layout_constraintTop_toBottomOf="@id/barrier_header" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chip_group_genres"

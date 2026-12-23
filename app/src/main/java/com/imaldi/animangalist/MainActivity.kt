@@ -130,7 +130,31 @@ class MainActivity : AppCompatActivity() {
     private fun observeUiState() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect { resource ->
+                launch {
+                    viewModel.selectedMediaType.collect { mediaType ->
+                        val targetIndex = if (mediaType == MediaType.MANGA) 1 else 0
+                        if (binding.tabMediaType.selectedTabPosition != targetIndex) {
+                            binding.tabMediaType.getTabAt(targetIndex)?.select()
+                        }
+                    }
+                }
+
+                launch {
+                    viewModel.selectedFilter.collect { filter ->
+                        val targetChipId = when (filter) {
+                            HomeViewModel.FILTER_AIRING -> R.id.chip_airing
+                            HomeViewModel.FILTER_UPCOMING -> R.id.chip_upcoming
+                            HomeViewModel.FILTER_TOP_RATED -> R.id.chip_top_rated
+                            else -> R.id.chip_popular
+                        }
+                        if (binding.chipGroupFilter.checkedChipId != targetChipId) {
+                            binding.chipGroupFilter.check(targetChipId)
+                        }
+                    }
+                }
+
+                launch {
+                    viewModel.uiState.collect { resource ->
                     when (resource) {
                         is Resource.Loading -> {
                             val hasCached = !resource.data.isNullOrEmpty()
@@ -175,6 +199,7 @@ class MainActivity : AppCompatActivity() {
                             }
                         }
                     }
+                }
                 }
             }
         }

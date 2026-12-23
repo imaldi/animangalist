@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.imaldi.animangalist.core.domain.model.CatalogItem
 import com.imaldi.animangalist.core.domain.model.MediaType
 import com.imaldi.animangalist.core.domain.usecase.CatalogUseCase
-import com.imaldi.animangalist.core.utils.DataMapper
 import com.imaldi.animangalist.core.utils.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -42,7 +41,7 @@ class DetailViewModel @Inject constructor(
     val isFavorite: StateFlow<Boolean> = _detailKey
         .filterNotNull()
         .flatMapLatest { key ->
-            val id = DataMapper.buildId(key.mediaType, key.malId)
+            val id = CatalogItem.createId(key.mediaType, key.malId)
             catalogUseCase.isFavorite(id)
         }
         .stateIn(

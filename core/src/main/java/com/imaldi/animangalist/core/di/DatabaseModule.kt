@@ -22,7 +22,9 @@ object DatabaseModule {
             context,
             CatalogDatabase::class.java,
             "animangalist.db"
-        ).fallbackToDestructiveMigration(dropAllTables = true).build()
+        )
+            .addMigrations(CatalogDatabase.MIGRATION_1_2)
+            .build()
 
     @Provides
     fun provideCatalogDao(database: CatalogDatabase): CatalogDao = database.catalogDao()
