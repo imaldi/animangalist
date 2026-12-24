@@ -6,6 +6,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import okhttp3.CertificatePinner
 import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -20,7 +21,8 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    private const val BASE_URL = "https://graphql.anilist.co/"
+    private const val HOSTNAME = "graphql.anilist.co"
+    private const val BASE_URL = "https://$HOSTNAME/"
 
     @Provides
     @Singleton
@@ -30,6 +32,12 @@ object NetworkModule {
             override fun lookup(hostname: String): List<InetAddress> =
                 Dns.SYSTEM.lookup(hostname).sortedBy { it !is Inet4Address }
         }
+        val certificatePinner = CertificatePinner.Builder()
+            .add(HOSTNAME, "sha256/fDCKMa+NVNNyJEWEWUPYxasI0gd/YyL61Ocmjx9M2C8=") // Leaf: anilist.co
+            .add(HOSTNAME, "sha256/kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4=") // Intermediate: Google Trust Services WE1
+            .add(HOSTNAME, "sha256/mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c=") // Root: GTS Root R4
+            .build()
+
         val loggingLevel = if (BuildConfig.DEBUG) {
             HttpLoggingInterceptor.Level.BODY
         } else {
@@ -37,6 +45,7 @@ object NetworkModule {
         }
         return OkHttpClient.Builder()
             .dns(ipv4FirstDns)
+            .certificatePinner(certificatePinner)
             .addInterceptor(HttpLoggingInterceptor().setLevel(loggingLevel))
             .connectTimeout(20, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
